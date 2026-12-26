@@ -136,9 +136,7 @@ Each of these is a small fix: drop or derive `build_id`, use `sorted(files)`, an
 
 ## 6. Explanation
 
-<!-- TODO: rewrite this paragraph in your own words before submitting -->
-
-The upload running on prod-api-01 is upload 2, the one built by the Linux CI server. I know because I compared the SHA-256 of every file in both uploads with the list Debasish made on the server. All 31 files of upload 2 have exactly the same fingerprint as on production. Upload 1 has 28 files with a different fingerprint and two files production doesn't have. The only extra file on the server is `.deployed`, which the deploy bot creates itself. Upload 1 also contains Lipsa's `local-overrides.json` with `"debug": true`, and that is why staging showed debug mode. Two builds of the same commit should be exactly the same so that one published SHA-256 proves what is running in production is what is in git. If every build gives a different hash, a checksum proves nothing, and a wrong or tampered file looks the same as a correct one.
+The upload running on prod-api-01 is upload 2, which was created by the Linux CI server. I confirmed this by comparing the SHA-256 fingerprints of both uploads with the fingerprints from the production server. All 31 files in upload 2 matched production, while upload 1 had 28 files that did not match and included two extra files that were not on the server. The only extra file on production was `.deployed`, which is automatically created by the deployment bot. Upload 1 also had Lipsa's `local-overrides.json` file with `"debug": true`, which explains why staging was running in debug mode. The main goal of reproducible builds is to make sure that building the same code produces the same exact result every time. This makes it easier to verify that the software running in production matches the original code and helps identify files that may have been changed or tampered with.
 
 ---
 
