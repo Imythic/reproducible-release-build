@@ -5,7 +5,7 @@ Kathavan Audio Pvt Ltd and everything in this repository is fictional, created f
 - **Upload 2 (the Linux CI build) is the one running on prod-api-01.** All 31 of its files match the production fingerprints. Upload 1 matches only 3.
 - **The cause I fixed is the build time.** `build.py` used the clock, so every build had different timestamps. It now uses the commit's date.
 
-The first commit, `Starter code for kathavan-api 2.15.0, unchanged`, is the starter code exactly as given. The second commit holds the fix and these results.
+The first commit, `Starter code for kathavan-api 2.15.0, unchanged`, is the starter code as given, without the CI workflow file in `.github/`, which isn't needed for this task. The second commit holds the fix and these results.
 
 ---
 
