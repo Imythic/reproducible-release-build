@@ -15,11 +15,13 @@ deploy script points /opt/kathavan-api/current at it.
 import compileall
 import datetime
 import getpass
+import gzip
 import hashlib
 import json
 import os
 import platform
 import shutil
+import subprocess
 import sys
 import tarfile
 import uuid
@@ -34,6 +36,22 @@ TIDY_EXTENSIONS = {".html", ".css", ".js"}
 def read_version():
     with open(os.path.join(ROOT, "VERSION"), encoding="utf-8") as f:
         return f.read().strip()
+
+
+def source_date():
+    """Build time taken from the source, not the clock, so every build of a commit agrees.
+
+    SOURCE_DATE_EPOCH wins if set (the reproducible-builds.org convention), then the
+    commit time of HEAD, then a fixed date if git is not available.
+    """
+    if os.environ.get("SOURCE_DATE_EPOCH"):
+        return int(os.environ["SOURCE_DATE_EPOCH"])
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%ct"], cwd=ROOT,
+                             capture_output=True, text=True, check=True).stdout.strip()
+        return int(out)
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        return 315532800  # 1980-01-01 UTC
 
 
 def syntax_check():
@@ -76,11 +94,11 @@ def sha256_of(path):
     return h.hexdigest()
 
 
-def write_metadata(version, files):
+def write_metadata(version, files, epoch):
     info = {
         "name": "kathavan-api",
         "version": version,
-        "built_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "built_at": datetime.datetime.fromtimestamp(epoch, datetime.timezone.utc).isoformat(timespec="seconds"),
         "build_id": str(uuid.uuid4()),
         "builder": f"{getpass.getuser()}@{platform.node()}",
         "python": sys.version,
@@ -93,23 +111,31 @@ def write_metadata(version, files):
         json.dump(manifest, f, indent=2)
 
 
-def make_tarball(version, files):
+def make_tarball(version, files, epoch):
     os.makedirs(DIST, exist_ok=True)
     prefix = f"kathavan-api-{version}"
     out = os.path.join(DIST, prefix + ".tar.gz")
-    with tarfile.open(out, "w:gz") as tar:
-        for rel in list(files) + ["BUILD-INFO.json", "MANIFEST.json"]:
-            tar.add(os.path.join(STAGING, rel), arcname=os.path.join(prefix, rel))
+
+    def fixed_time(info):
+        info.mtime = epoch  # every member gets the source date, not the file's disk time
+        return info
+
+    # Write the gzip layer ourselves so its header timestamp is the source date too.
+    with open(out, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=epoch) as gz:
+        with tarfile.open(fileobj=gz, mode="w", format=tarfile.GNU_FORMAT) as tar:
+            for rel in list(files) + ["BUILD-INFO.json", "MANIFEST.json"]:
+                tar.add(os.path.join(STAGING, rel), arcname=os.path.join(prefix, rel), filter=fixed_time)
     return out
 
 
 def main():
     version = read_version()
+    epoch = source_date()
     syntax_check()
     files = collect_files()
     stage(files)
-    write_metadata(version, files)
-    out = make_tarball(version, files)
+    write_metadata(version, files, epoch)
+    out = make_tarball(version, files, epoch)
     print(f"built {os.path.relpath(out, ROOT)}")
     print(f"sha256 {sha256_of(out)}")
 

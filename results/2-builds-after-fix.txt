@@ -1,0 +1,18 @@
+$ python build.py   # build 1
+built dist\kathavan-api-2.15.0.tar.gz
+sha256 e7e0107747d436d765519a3feee882c5317987e6a330c27b2c659fee514194ba
+
+$ python build.py   # build 2
+built dist\kathavan-api-2.15.0.tar.gz
+sha256 0d94bf7f15571fbd63f51f7738b39479ab6e6801ff0382aa0c15c919625fc647
+
+$ python tools/inspect_artifact.py --diff build-1.tar.gz build-2.tar.gz
+A  after-1.tar.gz
+   sha256 e7e0107747d436d765519a3feee882c5317987e6a330c27b2c659fee514194ba
+B  after-2.tar.gz
+   sha256 0d94bf7f15571fbd63f51f7738b39479ab6e6801ff0382aa0c15c919625fc647
+RESULT: DIFFERENT
+  - member order differs: position 1 is kathavan-api-2.15.0/src/kathavan_api/config.py in A but kathavan-api-2.15.0/src/kathavan_api/locale/en.json in B
+  - content differs in 2 of 38 common members:
+    kathavan-api-2.15.0/BUILD-INFO.json: JSON keys with different values: build_id
+    kathavan-api-2.15.0/MANIFEST.json: same JSON data, different formatting

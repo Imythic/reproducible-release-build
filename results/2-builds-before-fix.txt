@@ -1,0 +1,20 @@
+$ python build.py   # build 1
+built dist\kathavan-api-2.15.0.tar.gz
+sha256 e8c3eddce8b917dae16e2478651ebb18de20a03631dd896855c6712a9924137f
+
+$ python build.py   # build 2
+built dist\kathavan-api-2.15.0.tar.gz
+sha256 4c20014f033620656bb0f3c2cc6d551978041b040246b7fcf1d33d8f879fdb55
+
+$ python tools/inspect_artifact.py --diff build-1.tar.gz build-2.tar.gz
+A  before-1.tar.gz
+   sha256 e8c3eddce8b917dae16e2478651ebb18de20a03631dd896855c6712a9924137f
+B  before-2.tar.gz
+   sha256 4c20014f033620656bb0f3c2cc6d551978041b040246b7fcf1d33d8f879fdb55
+RESULT: DIFFERENT
+  - gzip header mtime: 1798243644 (2026-12-26 00:07:24 UTC) vs 1798243648 (2026-12-26 00:07:28 UTC)
+  - member order differs: position 1 is kathavan-api-2.15.0/src/kathavan_api/templates/index.html in A but kathavan-api-2.15.0/src/kathavan_api/__pycache__/config.cpython-312.pyc in B
+  - mtime differs in 7 of 38 common members, e.g. kathavan-api-2.15.0/src/kathavan_api/templates/index.html: 2026-12-26 00:07:23 UTC vs 2026-12-26 00:07:27 UTC (fractional seconds are also stored in PAX 'mtime' records)
+  - content differs in 2 of 38 common members:
+    kathavan-api-2.15.0/BUILD-INFO.json: JSON keys with different values: build_id, built_at
+    kathavan-api-2.15.0/MANIFEST.json: same JSON data, different formatting

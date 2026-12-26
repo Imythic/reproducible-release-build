@@ -1,0 +1,9 @@
+$ python tools/inspect_artifact.py evidence/upload-2/kathavan-api-2.14.0.tar.gz --against evidence/prod-api-01_release-2.14.0.sha256
+server list  evidence/prod-api-01_release-2.14.0.sha256  (32 files under /opt/kathavan-api/releases/2.14.0/)
+artefact     evidence/upload-2/kathavan-api-2.14.0.tar.gz  (31 files)
+same hash            31
+different hash       0
+only in artefact     0
+only on server       1
+    .deployed
+RESULT: NO MATCH
